@@ -86,11 +86,10 @@ func _build_geometry() -> void:
 	_locked_site.add_child(mound)
 
 	_beacon_mesh = MeshInstance3D.new()
-	var diamond := OctahedronMesh.new() if ClassDB.class_exists("OctahedronMesh") else SphereMesh.new()
-	if diamond is SphereMesh:
-		diamond.radius = 0.38
-		diamond.height = 0.76
+	var diamond := BoxMesh.new()
+	diamond.size = Vector3(0.55, 0.55, 0.55)
 	_beacon_mesh.mesh = diamond
+	_beacon_mesh.rotation_degrees = Vector3(45.0, 0.0, 45.0)
 	_beacon_mesh.position.y = 1.6
 	var beacon_mat := StandardMaterial3D.new()
 	beacon_mat.albedo_color = accent_color
