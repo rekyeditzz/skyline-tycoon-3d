@@ -19,59 +19,77 @@ var tap_level: int = 1
 var card_skin: int = 0
 var unlocked_chapter: int = 0
 var active_story_idx: int = 0
+var voice_enabled: bool = true
 
 var _save_timer: float = 0.0
 var _market_timer: float = 0.0
+
+# 7 Unique Characters — ONLY Reky (MC) is male; all 6 partners are glamorous female characters
+# Each character has a unique Android TTS voice profile (pitch, rate, preferred gender, voice pool index)
+var character_order: Array[String] = ["reky", "priya", "ananya", "meera", "kavya", "zara", "nisha"]
+
+var characters: Dictionary = {
+	"reky": {"name": "Reky", "role": "MC Hero", "pitch": 0.96, "rate": 1.04, "prefer": "male", "vidx": 0},
+	"priya": {"name": "Priya", "role": "CFO & Co-Founder", "pitch": 1.18, "rate": 1.04, "prefer": "female", "vidx": 0},
+	"ananya": {"name": "Ananya", "role": "Crypto Genius", "pitch": 1.32, "rate": 1.14, "prefer": "female", "vidx": 1},
+	"meera": {"name": "Meera", "role": "Real Estate Queen", "pitch": 1.10, "rate": 0.95, "prefer": "female", "vidx": 2},
+	"kavya": {"name": "Kavya", "role": "Fashion Director", "pitch": 1.38, "rate": 1.09, "prefer": "female", "vidx": 3},
+	"zara": {"name": "Zara", "role": "VC Tycoon", "pitch": 0.98, "rate": 0.91, "prefer": "female", "vidx": 4},
+	"nisha": {"name": "Nisha", "role": "Luxury Host", "pitch": 1.24, "rate": 0.90, "prefer": "female", "vidx": 5},
+}
+
+var sample_lines: Dictionary = {
+	"reky": "Yaar, jeb mein sirf $250 hain... par sapna Trillionaire banne ka hai!",
+	"priya": "Smart investment karo Reky, paisa double hoga!",
+	"ananya": "OMG Reky! Market spike hone wala hai—Crypto mein jump maaro!",
+	"meera": "Skyline ke sabse hot towers ab tumhare naam hone wale hain.",
+	"kavya": "Oh Reky, tu toh star ban gaya! Har party mein tera naam hai, baby!",
+	"zara": "Billionaire club mein welcome, Reky. Ab main tumhare side hoon.",
+	"nisha": "Welcome Mr. Reky! Aapka Private Jet aur Island ready hai.",
+}
 
 var story_chapters: Array[Dictionary] = [
 	{
 		"title": "Chapter 1: Shuruat",
 		"req_nw": 0.0,
-		"speaker": "Aarav",
+		"speaker": "reky",
 		"line": "Yaar, jeb mein sirf $250 hain... par sapna Trillionaire banne ka hai! Chalo card tap karke pehli kamai shuru karte hain!",
-		"stage": 0,
 	},
 	{
-		"title": "Chapter 2: Pehla Business",
-		"req_nw": 1200.0,
-		"speaker": "Aarav",
-		"line": "Waah! Pehla business aur kamai dono chal pade! Ab sirf mehnat nahi, smart system banayenge!",
-		"stage": 1,
+		"title": "Chapter 2: Smart Partner",
+		"req_nw": 600.0,
+		"speaker": "priya",
+		"line": "Good move Reky! Main hoon tumhari CFO Priya. Pehla business open ho gaya—ab smartly expand aur invest karte hain!",
 	},
 	{
-		"title": "Chapter 3: Smart Hustler",
+		"title": "Chapter 3: Crypto Storm",
 		"req_nw": 50000.0,
-		"speaker": "Aarav",
-		"line": "Stocks, Crypto aur Real Estate—ab market mera maidan hai! Log sochenge itni tezi se kaise badh raha hoon!",
-		"stage": 1,
+		"speaker": "ananya",
+		"line": "OMG Reky! Market spike hone wala hai! Meri algo ready hai—Crypto aur Tech stocks mein jump maarte hain!",
 	},
 	{
-		"title": "Chapter 4: Millionaire Club",
-		"req_nw": 1000000.0,
-		"speaker": "Aarav",
-		"line": "Aaj main Millionaire ban gaya! Yaad hai wo chhota kamra? Aaj pura shehar mere sapno ko dekh raha hai!",
-		"stage": 2,
+		"title": "Chapter 4: Skyline Queen",
+		"req_nw": 500000.0,
+		"speaker": "meera",
+		"line": "Impressive, Reky. Skyline ke sabse hot towers ab tumhare naam hone wale hain. Ready for Real Estate empire?",
 	},
 	{
-		"title": "Chapter 5: Billionaire Era",
+		"title": "Chapter 5: Star Power",
+		"req_nw": 10000000.0,
+		"speaker": "kavya",
+		"line": "Oh Reky, tu toh star ban gaya! Ab har party, billboard aur super yacht pe tera hi chehra hoga, baby!",
+	},
+	{
+		"title": "Chapter 6: Billionaire Club",
 		"req_nw": 1000000000.0,
-		"speaker": "Aarav",
-		"line": "Bank, Airline, Penthouse... sab mere naam! Par ruko boss, asli itihaas abhi likhna baaki hai!",
-		"stage": 3,
-	},
-	{
-		"title": "Chapter 6: Global Titan",
-		"req_nw": 10000000000.0,
-		"speaker": "Aarav",
-		"line": "Har desh mein mera empire chamak raha hai! Ab sirf ek kadam aur—Ultra Trillionaire!",
-		"stage": 3,
+		"speaker": "zara",
+		"line": "Billionaire club mein welcome, Reky. Pehle mujhe laga tha tum sirf dream kar rahe ho... par ab main khud tumhare side hoon.",
 	},
 	{
 		"title": "Chapter 7: Ultra Trillionaire",
 		"req_nw": 1000000000000.0,
-		"speaker": "Aarav",
-		"line": "SAPNA SACH HO GAYA! Broke se Ultra Trillionaire—aaj duniya ne dekha ke irada pakka ho toh sab mumkin hai!",
-		"stage": 4,
+		"speaker": "nisha",
+		"line": "Welcome Ultra Trillionaire Mr. Reky! Aapka Private Jet, Emerald Island aur pura shehar aapka hai!",
 	},
 ]
 
@@ -123,6 +141,26 @@ func _ready() -> void:
 	_check_story_progress(false)
 	emit_signal("cash_changed", cash, get_income_per_hour())
 	emit_signal("state_updated")
+
+
+func speak_line(speaker_id: String, text: String) -> void:
+	if not voice_enabled or text.is_empty():
+		return
+	var ch: Dictionary = characters.get(speaker_id, characters["reky"])
+	var voices_hi := DisplayServer.tts_get_voices_for_language("hi")
+	var voices_en := DisplayServer.tts_get_voices_for_language("en")
+	var pool: PackedStringArray = voices_hi if voices_hi.size() > 0 else voices_en
+	var voice_id := ""
+	if pool.size() > 0:
+		var idx := 0
+		if ch["prefer"] == "female":
+			idx = (1 + int(ch.get("vidx", 0))) % pool.size()
+		else:
+			idx = 0
+		voice_id = pool[idx]
+	DisplayServer.tts_stop()
+	if voice_id != "":
+		DisplayServer.tts_speak(text, voice_id, 92, float(ch["pitch"]), float(ch["rate"]))
 
 
 func _init_market_histories() -> void:
@@ -182,7 +220,7 @@ func _check_story_progress(announce: bool) -> void:
 		active_story_idx = best
 		if announce:
 			emit_signal("story_unlocked", best)
-			emit_signal("toast_requested", "Naya Chapter Unlock! %s" % story_chapters[best]["title"])
+			emit_signal("toast_requested", "Naya Chapter! %s" % story_chapters[best]["title"])
 		save_game()
 
 
@@ -247,6 +285,7 @@ func upgrade_tap() -> bool:
 	cash -= cost
 	tap_level += 1
 	emit_signal("toast_requested", "Card Lv.%d! Ab +%s per tap!" % [tap_level, format_money(get_tap_value())])
+	speak_line("reky", "Nice! Ab har tap pe aur zyada paisa!")
 	_check_story_progress(true)
 	emit_signal("cash_changed", cash, get_income_per_hour())
 	emit_signal("state_updated")
@@ -278,9 +317,11 @@ func upgrade_business(id: String) -> bool:
 			var was_new := int(b["level"]) == 0
 			b["level"] = int(b["level"]) + 1
 			if was_new:
-				emit_signal("toast_requested", "Shabash! %s khul gaya!" % b["name"])
+				emit_signal("toast_requested", "Shabash Reky! %s khul gaya!" % b["name"])
+				speak_line("priya", "Amazing Reky! Tumhara %s launch ho gaya!" % b["name"])
 			elif int(b["level"]) % 10 == 0:
-				emit_signal("toast_requested", "%s Lv.%d! +50%% profit bonus!" % [b["name"], b["level"]])
+				emit_signal("toast_requested", "%s Lv.%d! +50%% profit!" % [b["name"], b["level"]])
+				speak_line("zara", "Smart scaling, Reky. %s ab level %d pe hai." % [b["name"], b["level"]])
 			_check_story_progress(true)
 			emit_signal("state_updated")
 			emit_signal("cash_changed", cash, get_income_per_hour())
@@ -295,14 +336,18 @@ func buy_asset(is_crypto: bool, id: String, qty: int = 1) -> bool:
 		if a["id"] == id:
 			var cost := float(a["price"]) * float(qty)
 			if cash < cost:
-				emit_signal("toast_requested", "%s kharidne ke liye %s chahiye!" % [id, format_money(cost)])
+				emit_signal("toast_requested", "%s ke liye %s chahiye!" % [id, format_money(cost)])
 				return false
 			cash -= cost
 			var old_owned: int = int(a["owned"])
 			var new_owned := old_owned + qty
 			a["avg"] = ((float(a["avg"]) * float(old_owned)) + cost) / float(new_owned)
 			a["owned"] = new_owned
-			emit_signal("toast_requested", "%d %s kharida @ %s" % [qty, id, format_money(a["price"])])
+			emit_signal("toast_requested", "%d %s kharida!" % [qty, id])
+			if is_crypto:
+				speak_line("ananya", "Woohoo Reky! %s moon pe jaane wala hai!" % id)
+			else:
+				speak_line("priya", "Smart move Reky! %s portfolio mein add ho gaya." % id)
 			_check_story_progress(true)
 			emit_signal("state_updated")
 			emit_signal("cash_changed", cash, get_income_per_hour())
@@ -324,7 +369,7 @@ func sell_asset(is_crypto: bool, id: String, qty: int = 1) -> bool:
 			a["owned"] = owned - sell_qty
 			if int(a["owned"]) == 0:
 				a["avg"] = 0.0
-			emit_signal("toast_requested", "%d %s becha, mila %s!" % [sell_qty, id, format_money(gain)])
+			emit_signal("toast_requested", "%d %s becha: %s!" % [sell_qty, id, format_money(gain)])
 			emit_signal("state_updated")
 			emit_signal("cash_changed", cash, get_income_per_hour())
 			save_game()
@@ -341,7 +386,8 @@ func buy_property(id: String) -> bool:
 				return false
 			cash -= cost
 			p["owned"] = int(p["owned"]) + 1
-			emit_signal("toast_requested", "Nayi property! %s ab tera hai!" % p["name"])
+			emit_signal("toast_requested", "Nayi property! %s tera hua!" % p["name"])
+			speak_line("meera", "Impressive Reky. %s ab tumhari skyline ka hissa hai." % p["name"])
 			_check_story_progress(true)
 			emit_signal("state_updated")
 			emit_signal("cash_changed", cash, get_income_per_hour())
@@ -361,7 +407,11 @@ func buy_luxury(id: String) -> bool:
 				return false
 			cash -= cost
 			item["owned"] = true
-			emit_signal("toast_requested", "Kya baat hai! %s garage mein aa gaya!" % item["name"])
+			emit_signal("toast_requested", "Kya baat hai Reky! %s tera ho gaya!" % item["name"])
+			if id == "jet" or id == "island":
+				speak_line("nisha", "Welcome Mr. Reky! Aapka %s ready hai." % item["name"])
+			else:
+				speak_line("kavya", "So hot, Reky! %s pe tu superstar lagega!" % item["name"])
 			_check_story_progress(true)
 			emit_signal("state_updated")
 			emit_signal("cash_changed", cash, get_income_per_hour())
@@ -457,6 +507,7 @@ func save_game() -> void:
 		"card_skin": card_skin,
 		"unlocked_chapter": unlocked_chapter,
 		"active_story_idx": active_story_idx,
+		"voice_enabled": voice_enabled,
 		"last_saved": Time.get_unix_time_from_system(),
 		"businesses": businesses.map(func(b): return {"id": b["id"], "level": b["level"]}),
 		"stocks": stocks.map(func(s): return {"id": s["id"], "owned": s["owned"], "avg": s["avg"], "price": s["price"]}),
@@ -488,6 +539,7 @@ func load_game() -> void:
 	card_skin = int(data.get("card_skin", 0))
 	unlocked_chapter = int(data.get("unlocked_chapter", 0))
 	active_story_idx = int(data.get("active_story_idx", unlocked_chapter))
+	voice_enabled = bool(data.get("voice_enabled", true))
 
 	for sb in data.get("businesses", []):
 		for b in businesses:
