@@ -60,6 +60,7 @@ jobs:
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
           echo "JAVA_PATH=$JAVA_PATH"
           echo "SDK_PATH=$SDK_PATH"
+          yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" || yes | sdkmanager "build-tools;34.0.0" || true
           ls -la "$SDK_PATH/build-tools" || true
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
